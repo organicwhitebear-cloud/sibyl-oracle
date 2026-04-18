@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>SIBYL · 시빌 | The Oracle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-a: #0a0015; --bg-b: #1a0033; --bg-c: #2d1b69; --accent: #ffd700;
+    --text: #f4ead5; --text-dim: #a89e8a; --text-faint: #5a5042;
+    --serif-display: 'Cormorant Garamond', 'Noto Serif KR', serif;
+    --serif-body: 'Noto Serif KR', 'Cormorant Garamond', serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height: 100%; overflow-x: hidden; }
+  body {
+    font-family: var(--serif-body); color: var(--text); background: #000;
+    position: relative; min-height: 100vh; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  }
+  .bg-layer {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse at 20% 10%, var(--bg-c) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, var(--bg-b) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 50%, var(--bg-b) 0%, var(--bg-a) 70%);
+    transition: background 3s ease;
+  }
+  .bg-layer::before {
+    content:''; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 15% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 35% 70%, #fff, transparent),
+      radial-gradient(1px 1px at 55% 30%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 75% 80%, #fff, transparent),
+      radial-gradient(1px 1px at 85% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 25% 85%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 65% 45%, #fff, transparent),
+      radial-gradient(1px 1px at 45% 15%, #fff, transparent),
+      radial-gradient(1px 1px at 90% 55%, #fff, transparent),
+      radial-gradient(1px 1px at 5% 50%, #fff, transparent);
+    opacity: 0.6; animation: twinkle 8s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { 0%{opacity:.3} 50%{opacity:.8} 100%{opacity:.4} }
+  .bg-layer::after {
+    content:''; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.5'/></svg>");
+    opacity: 0.05; mix-blend-mode: overlay; pointer-events: none;
+  }
+  main { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; }
+  header { padding: 28px 32px 0; display:flex; justify-content:space-between; align-items:center; }
+  .logo {
+    font-family: var(--serif-display); font-weight: 500; font-size: 1.4rem;
+    letter-spacing: 0.32em; color: var(--accent); text-transform: uppercase;
+    transition: color 3s ease;
+  }
+  .logo::before { content:'✦'; margin-right: 10px; font-size: 1rem; opacity: 0.8; }
+  .header-right { display: flex; gap: 18px; align-items: center; }
+  .lang-toggle, .credits {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.15em;
+    color: var(--text-dim); background: transparent; border: 1px solid var(--text-faint);
+    padding: 8px 14px; border-radius: 2px; cursor: pointer; text-transform: uppercase;
+    transition: all 0.3s ease;
+  }
+  .lang-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .credits { cursor: default; color: var(--accent); border-color: var(--accent); }
+  .ask-section {
+    flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 40px 24px; text-align: center; max-width: 780px; margin: 0 auto; width: 100%;
+  }
+  .oracle-eye {
+    width: 90px; height: 90px; margin-bottom: 30px; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .oracle-eye svg { width: 100%; height: 100%; filter: drop-shadow(0 0 20px var(--accent)); transition: filter 3s ease; }
+  .oracle-eye.thinking svg { animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1); opacity:.8} 50%{transform:scale(1.1); opacity:1} }
+  h1.title {
+    font-family: var(--serif-display); font-weight: 300; font-style: italic;
+    font-size: clamp(2.2rem, 5vw, 3.5rem); line-height: 1.1;
+    margin-bottom: 10px; letter-spacing: -0.01em;
+  }
+  .subtitle {
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.3em;
+    color: var(--text-dim); text-transform: uppercase; margin-bottom: 48px;
+  }
+  .subtitle span { color: var(--accent); transition: color 3s ease; }
+  .ask-box {
+    width: 100%; position: relative;
+    background: rgba(0,0,0,0.35); backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 2px;
+    padding: 4px; transition: border-color 0.4s ease;
+  }
+  .ask-box:focus-within { border-color: var(--accent); box-shadow: 0 0 40px -10px var(--accent); }
+  .ask-input {
+    width: 100%; background: transparent; border: 0; color: var(--text);
+    font-family: var(--serif-body); font-size: 1.05rem; padding: 22px 24px;
+    resize: none; min-height: 90px; outline: none; line-height: 1.5;
+  }
+  .ask-input::placeholder { color: var(--text-faint); font-style: italic; }
+  .ask-footer {
+    display:flex; justify-content: space-between; align-items: center;
+    padding: 10px 18px; border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .ask-footer-meta { font-family: var(--mono); font-size: 0.65rem; color: var(--text-faint); letter-spacing: 0.2em; text-transform: uppercase; }
+  .ask-btn {
+    background: var(--accent); color: #0a0015; border: 0;
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 500;
+    padding: 10px 22px; letter-spacing: 0.2em; cursor: pointer;
+    text-transform: uppercase; border-radius: 1px;
+    transition: all 0.3s ease;
+  }
+  .ask-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 20px -5px var(--accent); }
+  .ask-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; justify-content: center; }
+  .chip {
+    font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim);
+    background: transparent; border: 1px solid rgba(255,255,255,0.12);
+    padding: 7px 14px; border-radius: 20px; cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .chip:hover { color: var(--accent); border-color: var(--accent); }
+  .divination {
+    display: none; flex-direction: column; align-items: center; gap: 20px;
+    padding: 60px 24px; text-align: center;
+  }
+  .divination.active { display: flex; }
+  .divination .runes {
+    font-family: var(--serif-display); font-size: 2rem;
+    letter-spacing: 0.4em; color: var(--accent); opacity: 0.8;
+    animation: rune-flow 2s ease-in-out infinite;
+  }
+  @keyframes rune-flow { 0%,100%{opacity:.3; letter-spacing:.3em} 50%{opacity:.9; letter-spacing:.5em} }
+  .divination .status {
+    font-family: var(--mono); font-size: 0.75rem; color: var(--text-dim);
+    letter-spacing: 0.25em; text-transform: uppercase;
+  }
+  .oracle-reply {
+    display: none; max-width: 780px; margin: 0 auto; padding: 40px 24px 80px; width: 100%;
+  }
+  .oracle-reply.active { display: block; animation: reveal 0.9s ease-out; }
+  @keyframes reveal { from{opacity:0; transform:translateY(20px)} to{opacity:1; transform:translateY(0)} }
+  .question-echo {
+    font-family: var(--serif-display); font-style: italic; font-size: 1.3rem;
+    color: var(--text-dim); line-height: 1.4; padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 30px;
+  }
+  .question-echo::before { content:'"'; color: var(--accent); font-size: 1.6rem; margin-right: 4px; }
+  .question-echo::after { content:'"'; color: var(--accent); font-size: 1.6rem; margin-left: 4px; }
+  .verdict {
+    background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+    border: 1px solid var(--accent);
+    padding: 32px; margin-bottom: 28px; position: relative; border-radius: 2px;
+  }
+  .verdict-label {
+    font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.3em;
+    color: var(--accent); text-transform: uppercase; margin-bottom: 14px;
+  }
+  .verdict-text { font-family: var(--serif-display); font-weight: 400; font-size: 1.5rem; line-height: 1.4; }
+  .probability-bar { margin-top: 22px; }
+  .prob-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .prob-label { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.25em; color: var(--text-dim); text-transform: uppercase; }
+  .prob-value { font-family: var(--serif-display); font-size: 2rem; color: var(--accent); font-weight: 500; }
+  .prob-value sub { font-size: 1rem; color: var(--text-dim); }
+  .prob-track { height: 3px; background: rgba(255,255,255,0.08); position: relative; overflow: hidden; }
+  .prob-fill {
+    position: absolute; left:0; top:0; bottom:0;
+    background: linear-gradient(90deg, transparent, var(--accent));
+    box-shadow: 0 0 10px var(--accent);
+    width: 0%; transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .section { margin-bottom: 36px; }
+  .section-title {
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.35em;
+    color: var(--text-dim); text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-title::before { content: ''; width: 20px; height: 1px; background: var(--accent); }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.06); }
+  .parallel {
+    padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: grid; grid-template-columns: auto 1fr; gap: 20px;
+  }
+  .parallel:last-child { border-bottom: 0; }
+  .parallel-year {
+    font-family: var(--serif-display); font-size: 1.8rem; font-weight: 300;
+    color: var(--accent); line-height: 1; font-style: italic; min-width: 90px;
+  }
+  .parallel-title { font-family: var(--serif-body); font-weight: 500; font-size: 1rem; margin-bottom: 4px; }
+  .parallel-desc { font-family: var(--serif-body); font-size: 0.9rem; color: var(--text-dim); line-height: 1.5; }
+  .analysis { font-family: var(--serif-body); font-size: 0.95rem; line-height: 1.7; color: var(--text); }
+  .analysis p { margin-bottom: 12px; }
+  .actions {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 30px; padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .action-btn {
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.2em;
+    background: transparent; border: 1px solid rgba(255,255,255,0.15); color: var(--text-dim);
+    padding: 10px 18px; cursor: pointer; text-transform: uppercase; border-radius: 1px;
+    transition: all 0.25s ease;
+  }
+  .action-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .action-btn.primary { color: var(--accent); border-color: var(--accent); }
+  .engine-badge {
+    font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--text-faint);
+    margin-top: 12px; text-transform: uppercase; text-align: right;
+  }
+  .disclaimer {
+    font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.2em;
+    color: var(--text-faint); text-align: center; margin-top: 30px;
+    text-transform: uppercase; line-height: 1.8;
+  }
+  .quota-bar {
+    padding: 16px 32px; display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 0.65rem; color: var(--text-faint); letter-spacing: 0.2em;
+    text-transform: uppercase; border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  .quota-bar span.highlight { color: var(--accent); }
+  .quota-bar a { color: var(--text-dim); text-decoration: none; }
+  .quota-bar a:hover { color: var(--accent); }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.active { display: flex; animation: fade 0.3s ease; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+  .modal {
+    background: #0a0015; border: 1px solid var(--accent); padding: 30px;
+    max-width: 420px; width: 100%; position: relative; border-radius: 2px;
+  }
+  .modal-close {
+    position: absolute; top: 12px; right: 12px; background: transparent; border: 0;
+    color: var(--text-dim); font-size: 1.3rem; cursor: pointer; padding: 6px 10px;
+  }
+  .modal-close:hover { color: var(--accent); }
+  .modal-title { font-family: var(--serif-display); font-size: 1.4rem; font-style: italic; margin-bottom: 6px; }
+  .modal-sub { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 20px; }
+  .share-card-preview {
+    aspect-ratio: 9 / 16; width: 100%; max-width: 260px; margin: 0 auto 20px;
+    background: linear-gradient(160deg, var(--bg-a), var(--bg-c));
+    border: 1px solid var(--accent); position: relative; overflow: hidden;
+    padding: 22px; display: flex; flex-direction: column; border-radius: 4px;
+  }
+  .share-card-preview::before {
+    content:''; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, #fff, transparent),
+      radial-gradient(1px 1px at 70% 60%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 80%, #fff, transparent);
+    opacity: 0.4;
+  }
+  .sc-logo { font-family: var(--serif-display); font-size: 0.75rem; letter-spacing: 0.4em; color: var(--accent); text-transform: uppercase; position: relative; z-index: 1; }
+  .sc-question { font-family: var(--serif-display); font-style: italic; font-size: 0.95rem; margin-top: 20px; color: var(--text); position: relative; z-index: 1; line-height: 1.3; }
+  .sc-verdict { font-family: var(--serif-display); font-size: 1.4rem; color: var(--accent); margin: auto 0; text-align: center; position: relative; z-index: 1; line-height: 1.3; }
+  .sc-prob { font-family: var(--serif-display); font-size: 3rem; color: var(--accent); text-align: center; position: relative; z-index: 1; font-weight: 300; }
+  .sc-prob sub { font-size: 1rem; }
+  .sc-footer { font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.3em; color: var(--text-dim); text-align: center; text-transform: uppercase; position: relative; z-index: 1; }
+  .share-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #0a0015; padding: 12px 20px;
+    font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.15em;
+    text-transform: uppercase; z-index: 200; border-radius: 2px;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  @media (max-width: 640px) {
+    header { padding: 20px 18px 0; }
+    .logo { font-size: 1.1rem; letter-spacing: 0.25em; }
+    .ask-section { padding: 30px 18px; }
+    h1.title { font-size: 2rem; }
+    .quota-bar { padding: 14px 18px; font-size: 0.6rem; }
+    .oracle-reply { padding: 30px 18px 60px; }
+    .verdict { padding: 22px; }
+    .verdict-text { font-size: 1.25rem; }
+    .prob-value { font-size: 1.6rem; }
+    .parallel { grid-template-columns: 1fr; gap: 6px; }
+    .parallel-year { font-size: 1.4rem; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<main>
+  <header>
+    <div class="logo">Sibyl</div>
+    <div class="header-right">
+      <span class="credits" id="credits" title="남은 무료 예언 횟수">3 / 3</span>
+      <button class="lang-toggle" id="langToggle">EN</button>
+    </div>
+  </header>
+
+  <section class="ask-section" id="askScreen">
+    <div class="oracle-eye" id="oracleEye">
+      <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1" style="color: var(--accent)">
+        <circle cx="50" cy="50" r="45" />
+        <ellipse cx="50" cy="50" rx="40" ry="20" />
+        <circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity="0.2" />
+        <circle cx="50" cy="50" r="5" fill="currentColor" />
+        <path d="M50 5 L50 15 M50 85 L50 95 M5 50 L15 50 M85 50 L95 50" />
+      </svg>
+    </div>
+    <h1 class="title" data-ko="당신의 운명을 물으시오" data-en="Ask the Oracle">당신의 운명을 물으시오</h1>
+    <p class="subtitle" data-ko="역사는 · <span>반복된다</span> · 패턴은 · <span>속삭인다</span>" data-en="History · <span>repeats</span> · Patterns · <span>whisper</span>">역사는 · <span>반복된다</span> · 패턴은 · <span>속삭인다</span></p>
+
+    <div class="ask-box">
+      <textarea class="ask-input" id="questionInput" data-ko-placeholder="무엇이든 물어보세요. 사랑, 경력, 시장, 세계의 흐름..." data-en-placeholder="Ask anything. Love, career, markets, world events..." placeholder="무엇이든 물어보세요. 사랑, 경력, 시장, 세계의 흐름..."></textarea>
+      <div class="ask-footer">
+        <span class="ask-footer-meta" id="charCount">0 · LET THE STARS ALIGN</span>
+        <button class="ask-btn" id="askBtn" data-ko="점지하라" data-en="Divine">점지하라</button>
+      </div>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip" data-q-ko="내년에 부동산 시장은 어떻게 될까?" data-q-en="Where will the housing market go next year?">🏠 내년 부동산</button>
+      <button class="chip" data-q-ko="올해 안에 결혼할 수 있을까?" data-q-en="Will I get married this year?">💍 결혼 운</button>
+      <button class="chip" data-q-ko="AI가 내 직업을 대체할까?" data-q-en="Will AI replace my job?">🤖 AI vs 직업</button>
+      <button class="chip" data-q-ko="비트코인은 10만 달러를 넘을까?" data-q-en="Will Bitcoin pass $100K?">₿ 비트코인</button>
+      <button class="chip" data-q-ko="다음 대통령은 누가 될까?" data-q-en="Who wins the next election?">🗳️ 다음 선거</button>
+    </div>
+  </section>
+
+  <section class="divination" id="divination">
+    <div class="runes">✧ ✦ ☽ ✦ ✧</div>
+    <div class="status" id="divStatus">별자리를 읽는 중...</div>
+  </section>
+
+  <section class="oracle-reply" id="reply">
+    <div class="question-echo" id="questionEcho"></div>
+    <div class="verdict">
+      <div class="verdict-label" data-ko="예언 · ORACLE" data-en="The Verdict">예언 · ORACLE</div>
+      <div class="verdict-text" id="verdictText"></div>
+      <div class="probability-bar">
+        <div class="prob-header">
+          <span class="prob-label" data-ko="Probability · 확률" data-en="Probability · 확률">Probability · 확률</span>
+          <span class="prob-value"><span id="probValue">0</span><sub>%</sub></span>
+        </div>
+        <div class="prob-track"><div class="prob-fill" id="probFill"></div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title" data-ko="역사적 전례 · ECHOES FROM THE PAST" data-en="Historical Echoes · 역사적 전례">역사적 전례 · ECHOES FROM THE PAST</div>
+      <div id="parallels"></div>
+    </div>
+    <div class="section">
+      <div class="section-title" data-ko="해석 · INTERPRETATION" data-en="Interpretation · 해석">해석 · INTERPRETATION</div>
+      <div class="analysis" id="analysis"></div>
+    </div>
+    <div class="actions">
+      <button class="action-btn primary" id="shareBtn" data-ko="⚘ 공유 카드 만들기" data-en="⚘ Create Share Card">⚘ 공유 카드 만들기</button>
+      <button class="action-btn" id="saveBtn" data-ko="⏱ 적중 추적 시작" data-en="⏱ Track Accuracy">⏱ 적중 추적 시작</button>
+      <button class="action-btn" id="newBtn" data-ko="↻ 다시 물어보기" data-en="↻ Ask Another">↻ 다시 물어보기</button>
+    </div>
+    <div class="engine-badge" id="engineBadge"></div>
+    <div class="disclaimer" data-ko="이 예언은 패턴 분석에 기반하며 · 투자, 의료, 법률 조언이 아닙니다 · 결정은 당신의 몫" data-en="This divination is pattern-based · Not financial, medical, or legal advice · Your choices are your own">
+      이 예언은 패턴 분석에 기반하며 · 투자, 의료, 법률 조언이 아닙니다 · 결정은 당신의 몫
+    </div>
+  </section>
+
+  <div class="quota-bar">
+    <span data-ko="오늘의 예언 · " data-en="Today's divinations · ">오늘의 예언 · </span>
+    <span><span class="highlight" id="usedCount">0</span> / 3</span>
+    <a href="#" data-ko="친구 초대 → +1회" data-en="Invite friend → +1 credit">친구 초대 → +1회</a>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal">
+    <button class="modal-close" id="closeModal">×</button>
+    <div class="modal-title" data-ko="예언 공유" data-en="Share the Oracle">예언 공유</div>
+    <div class="modal-sub" data-ko="스크린샷 후 인스타 · 트위터 · 틱톡" data-en="Screenshot → Instagram · X · TikTok">스크린샷 후 인스타 · 트위터 · 틱톡</div>
+    <div class="share-card-preview" id="sharePreview">
+      <div class="sc-logo">✦ SIBYL</div>
+      <div class="sc-question" id="scQuestion"></div>
+      <div class="sc-verdict" id="scVerdict"></div>
+      <div class="sc-prob"><span id="scProb">0</span><sub>%</sub></div>
+      <div class="sc-footer">THE ORACLE SPEAKS · sibyl.app</div>
+    </div>
+    <div class="share-buttons">
+      <button class="action-btn primary" id="copyBtn" data-ko="텍스트 복사" data-en="Copy Text">텍스트 복사</button>
+      <button class="action-btn primary" id="screenshotBtn" data-ko="이미지 다운로드" data-en="Download Image">이미지 다운로드</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ===== State =====
+  let lang = 'ko';
+  let theme = 0;
+  const themes = [
+    { '--bg-a':'#0a0015', '--bg-b':'#1a0033', '--bg-c':'#2d1b69', '--accent':'#ffd700' },
+    { '--bg-a':'#000814', '--bg-b':'#001d3d', '--bg-c':'#003566', '--accent':'#c0c0c0' },
+    { '--bg-a':'#1a0000', '--bg-b':'#3d0011', '--bg-c':'#660033', '--accent':'#ff6b9d' },
+    { '--bg-a':'#0d1b0d', '--bg-b':'#1a3d2e', '--bg-c':'#2d5a3d', '--accent':'#a8e6cf' }
+  ];
+  function applyTheme(i) {
+    const r = document.documentElement;
+    Object.entries(themes[i]).forEach(([k,v]) => r.style.setProperty(k,v));
+  }
+  function nextTheme() { theme = (theme+1) % themes.length; applyTheme(theme); }
+  applyTheme(0);
+
+  // ===== Language =====
+  function applyLang() {
+    document.querySelectorAll('[data-ko]').forEach(el => { el.innerHTML = el.dataset[lang]; });
+    document.querySelectorAll('[data-ko-placeholder]').forEach(el => {
+      el.placeholder = lang === 'ko' ? el.dataset.koPlaceholder : el.dataset.enPlaceholder;
+    });
+    document.getElementById('langToggle').textContent = lang === 'ko' ? 'EN' : 'KO';
+    document.documentElement.lang = lang;
+  }
+  document.getElementById('langToggle').onclick = () => {
+    lang = lang === 'ko' ? 'en' : 'ko'; applyLang();
+  };
+  applyLang();
+
+  // ===== Toast =====
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ===== Input =====
+  const input = document.getElementById('questionInput');
+  const askBtn = document.getElementById('askBtn');
+  const charCount = document.getElementById('charCount');
+
+  input.addEventListener('input', () => {
+    const n = input.value.trim().length;
+    charCount.textContent = n === 0
+      ? (lang === 'ko' ? '0 · 별들이 정렬 중' : '0 · LET THE STARS ALIGN')
+      : (lang === 'ko' ? `${n}자 · 예언 준비됨` : `${n} chars · READY`);
+  });
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.onclick = () => {
+      input.value = lang === 'ko' ? chip.dataset.qKo : chip.dataset.qEn;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    };
+  });
+  askBtn.onclick = () => ask();
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ask();
+  });
+
+  // ===== Initial quota fetch =====
+  async function refreshQuota() {
+    try {
+      const r = await fetch('/api/quota');
+      const q = await r.json();
+      document.getElementById('usedCount').textContent = q.used;
+      document.getElementById('credits').textContent = `${q.remaining} / 3`;
+    } catch (e) { /* ignore */ }
+  }
+  refreshQuota();
+
+  // ===== THE MAIN EVENT: Ask the Oracle (real API call) =====
+  async function ask() {
+    const q = input.value.trim();
+    if (!q) return;
+    if (q.length < 3) { toast(lang === 'ko' ? '질문이 너무 짧습니다' : 'Question too short'); return; }
+
+    // Switch to divination state
+    document.getElementById('askScreen').style.display = 'none';
+    document.getElementById('reply').classList.remove('active');
+    document.getElementById('divination').classList.add('active');
+    document.getElementById('oracleEye').classList.add('thinking');
+    nextTheme();
+
+    const statuses = lang === 'ko'
+      ? ['별자리를 읽는 중...', '역사의 패턴을 수집 중...', '확률을 직조하는 중...', '예언을 정제하는 중...']
+      : ['Reading the constellations...', 'Gathering historical patterns...', 'Weaving probabilities...', 'Refining the prophecy...'];
+    const statusEl = document.getElementById('divStatus');
+    let si = 0;
+    statusEl.textContent = statuses[0];
+    const statusTimer = setInterval(() => {
+      si = (si+1) % statuses.length;
+      statusEl.textContent = statuses[si];
+    }, 1200);
+
+    try {
+      const resp = await fetch('/api/divine', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: q, lang, tier: 'free' })
+      });
+
+      clearInterval(statusTimer);
+      document.getElementById('divination').classList.remove('active');
+      document.getElementById('oracleEye').classList.remove('thinking');
+
+      if (!resp.ok) {
+        const err = await resp.json();
+        if (resp.status === 429) {
+          toast(err.message);
+          document.getElementById('askScreen').style.display = 'flex';
+          return;
+        }
+        throw new Error(err.message || 'Oracle failed');
+      }
+
+      const result = await resp.json();
+      renderReply(q, result);
+
+      if (result.meta) {
+        document.getElementById('usedCount').textContent = result.meta.used;
+        document.getElementById('credits').textContent = `${result.meta.remaining} / 3`;
+        document.getElementById('engineBadge').textContent = `✦ ${result.meta.engine}`;
+      }
+    } catch (err) {
+      clearInterval(statusTimer);
+      document.getElementById('divination').classList.remove('active');
+      document.getElementById('oracleEye').classList.remove('thinking');
+      document.getElementById('askScreen').style.display = 'flex';
+      toast(lang === 'ko' ? '예언가가 침묵합니다. 다시 시도해주세요' : 'Oracle silent. Try again');
+      console.error(err);
+    }
+  }
+
+  function renderReply(q, r) {
+    document.getElementById('questionEcho').textContent = q;
+    document.getElementById('verdictText').textContent = r.verdict;
+    document.getElementById('analysis').innerHTML = r.analysis.split('\n').filter(p => p.trim()).map(p => `<p>${p}</p>`).join('');
+
+    document.getElementById('parallels').innerHTML = r.parallels.map(p => `
+      <div class="parallel">
+        <div class="parallel-year">${p.year}</div>
+        <div>
+          <div class="parallel-title">${p.title}</div>
+          <div class="parallel-desc">${p.desc}</div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('probFill').style.width = '0%';
+    document.getElementById('probValue').textContent = '0';
+    document.getElementById('reply').classList.add('active');
+    setTimeout(() => {
+      document.getElementById('probFill').style.width = r.probability + '%';
+      let n = 0;
+      const step = Math.max(1, Math.floor(r.probability / 30));
+      const cnt = setInterval(() => {
+        n += step;
+        if (n >= r.probability) { n = r.probability; clearInterval(cnt); }
+        document.getElementById('probValue').textContent = n;
+      }, 30);
+    }, 200);
+  }
+
+  // ===== Actions =====
+  document.getElementById('newBtn').onclick = () => {
+    document.getElementById('reply').classList.remove('active');
+    document.getElementById('askScreen').style.display = 'flex';
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    window.scrollTo({top:0, behavior:'smooth'});
+  };
+  document.getElementById('saveBtn').onclick = () => {
+    toast(lang === 'ko' ? '✦ 추적 목록에 저장됨' : '✦ Tracking saved');
+  };
+  document.getElementById('shareBtn').onclick = () => {
+    document.getElementById('scQuestion').textContent = '"' + document.getElementById('questionEcho').textContent + '"';
+    document.getElementById('scVerdict').textContent = document.getElementById('verdictText').textContent;
+    document.getElementById('scProb').textContent = document.getElementById('probValue').textContent;
+    document.getElementById('shareModal').classList.add('active');
+  };
+  document.getElementById('closeModal').onclick = () => {
+    document.getElementById('shareModal').classList.remove('active');
+  };
+  document.getElementById('copyBtn').onclick = async () => {
+    const text = `${document.getElementById('verdictText').textContent}\n\n— SIBYL · The Oracle · ${document.getElementById('probValue').textContent}% probability`;
+    await navigator.clipboard.writeText(text);
+    toast(lang === 'ko' ? '✓ 복사됨' : '✓ Copied');
+  };
+  document.getElementById('screenshotBtn').onclick = () => {
+    toast(lang === 'ko' ? '모바일 스크린샷 사용해주세요' : 'Use device screenshot');
+  };
+</script>
+</body>
+</html>
